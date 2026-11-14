@@ -15,6 +15,21 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 	end,
 })
 
+-- Tell Neovim that .mdx files are officially 'markdown'
+vim.filetype.add({
+	extension = {
+		mdx = "markdown",
+	},
+})
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = "markdown",
+	callback = function()
+		vim.opt_local.wrap = true
+		vim.opt_local.linebreak = true
+		vim.opt_local.breakindent = true
+	end,
+})
+
 -- [[ Install `lazy.nvim` plugin manager ]]
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.loop.fs_stat(lazypath) then
