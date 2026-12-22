@@ -47,14 +47,6 @@ else
   export EDITOR="nvim"
 fi
 
-####
-# MacOS iterm2 stuff
-test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
-
 export NVM_LAZY_LOAD=true
 export NVM_DIR="$HOME/.nvm"
-
-# NOTE: FUCK NVM!
-# [ -s "$(brew --prefix nvm)/nvm.sh" ] && \. "$(brew --prefix nvm)/nvm.sh"
-# [ -s "$(brew --prefix nvm)/etc/bash_completion.d/nvm" ] && \. "$(brew --prefix nvm)/etc/bash_completion.d/nvm"
 
