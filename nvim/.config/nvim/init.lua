@@ -571,11 +571,19 @@ require("lazy").setup({
 		opts = {
 			notify_on_error = true,
 			formatters_by_ft = {
+				c = { "clang_format" },
+				cpp = { "clang_format" },
 				lua = { "stylua" },
 				python = { "ruff_organize_imports", "ruff_format" },
-				javascript = { "prettierd", "prettier", stop_after_first = true },
-				cpp = { "clang_format" },
-				c = { "clang_format" },
+				-- bloody web js --
+				javascript = { "biome" },
+				javascriptreact = { "biome" },
+				typescript = { "biome" },
+				typescriptreact = { "biome" },
+				css = { "biome" },
+				json = { "biome" },
+				jsonc = { "biome" },
+				html = { "biome" },
 			},
 			formatters = {
 				clang_format = {
