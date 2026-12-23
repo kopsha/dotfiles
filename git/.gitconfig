@@ -15,12 +15,21 @@
 
 [alias]
     count-lines = "!f() { git log --author=\"$1\" --since=\"$2\" --until=\"$3\" --pretty=tformat: --numstat | awk '{ add += $1; subs += $2; loc += $1 - $2 } END { printf \"added lines: %s, removed lines: %s, total lines: %s\\n\", add, subs, loc }'; }; f"
+    # Confirm the PR is merged or closed first. After a squash, branch -d can use the topic's upstream.
     close-branch = "!f() { \
+        set -e; \
+        die() { echo \"$*\" >&2; exit 1; }; \
         branch=$(git branch --show-current); \
-        default=$(git remote show origin | grep 'HEAD branch' | sed 's/.*: //'); \
-        git checkout $default; \
-        git pull; \
-        git branch -d $branch; \
+        [ -n \"$branch\" ] || die 'Cannot close a detached HEAD.'; \
+        changes=$(git status --porcelain --untracked-files=normal --ignore-submodules=none); \
+        [ -z \"$changes\" ] || die 'Commit or stash your changes before closing the branch.'; \
+        remote=$(git ls-remote --symref origin HEAD); \
+        default=$(printf '%s\\n' \"$remote\" | sed -n 's|^ref: refs/heads/\\([^[:space:]]*\\)[[:space:]]HEAD$|\\1|p'); \
+        [ -n \"$default\" ] || die 'Cannot determine the default branch of origin.'; \
+        [ \"$branch\" != \"$default\" ] || die \"Cannot close the default branch $default.\"; \
+        git switch --no-guess -- \"$default\"; \
+        git pull --ff-only; \
+        git branch -d -- \"$branch\"; \
         }; f"
     open-branch = "!f() { \
         if [[ -z $1 ]]; then echo 'Please supply the new branch name.'; exit 1; fi; \
