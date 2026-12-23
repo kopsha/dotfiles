@@ -32,16 +32,20 @@
         git branch -d -- \"$branch\"; \
         }; f"
     open-branch = "!f() { \
-        if [[ -z $1 ]]; then echo 'Please supply the new branch name.'; exit 1; fi; \
+        set -e; \
+        die() { echo \"$*\" >&2; exit 1; }; \
+        [ \"$#\" -eq 1 ] || die 'Usage: git open-branch <branch-name>'; \
+        name=$(git check-ref-format --branch \"$1\"); \
+        [ \"$name\" = \"$1\" ] || die 'Supply a literal branch name.'; \
         branch=$(git branch --show-current); \
-        default=$(git remote show origin | grep 'HEAD branch' | sed 's/.*: //'); \
-        if [[ $branch = $default ]]; then \
-            git pull; \
-            git checkout -b $1; \
-        else \
-            echo \"Please switch to $default branch first.\"; \
-            exit 1; \
-        fi; \
+        changes=$(git status --porcelain --untracked-files=normal --ignore-submodules=none); \
+        [ -z \"$changes\" ] || die 'Commit or stash your changes before opening a branch.'; \
+        remote=$(git ls-remote --symref origin HEAD); \
+        default=$(printf '%s\\n' \"$remote\" | sed -n 's|^ref: refs/heads/\\([^[:space:]]*\\)[[:space:]]HEAD$|\\1|p'); \
+        [ -n \"$default\" ] || die 'Cannot determine the default branch of origin.'; \
+        [ \"$branch\" = \"$default\" ] || die \"Please switch to $default first.\"; \
+        git pull --ff-only; \
+        git switch -c \"$name\"; \
         }; f"
 	puush = push --force-with-lease
 	wc = whatchanged --i-still-use-this
