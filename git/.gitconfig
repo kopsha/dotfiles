@@ -15,7 +15,7 @@
 
 [alias]
     count-lines = "!f() { git log --author=\"$1\" --since=\"$2\" --until=\"$3\" --pretty=tformat: --numstat | awk '{ add += $1; subs += $2; loc += $1 - $2 } END { printf \"added lines: %s, removed lines: %s, total lines: %s\\n\", add, subs, loc }'; }; f"
-    # Keep squash-merged and unmerged topics for manual review when their tips aren't in the default branch.
+    # Confirm the PR is merged or closed first. After a squash, branch -d can use the topic's upstream.
     close-branch = "!f() { \
         set -e; \
         die() { echo \"$*\" >&2; exit 1; }; \
@@ -29,8 +29,6 @@
         [ \"$branch\" != \"$default\" ] || die \"Cannot close the default branch $default.\"; \
         git switch --no-guess -- \"$default\"; \
         git pull --ff-only; \
-        git merge-base --is-ancestor \"refs/heads/$branch\" HEAD || \
-            die \"Keeping $branch. Its tip is outside the history of $default. Review it manually.\"; \
         git branch -d -- \"$branch\"; \
         }; f"
     open-branch = "!f() { \

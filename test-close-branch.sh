@@ -29,6 +29,17 @@ expect_failure() {
     test "$(git rev-parse refs/heads/topic)" = "$before"
 }
 
+expect_close() {
+    echo "Testing $1"
+    git close-branch
+    test "$(git branch --show-current)" = stable/main
+    test "$(git rev-parse HEAD)" = "$(git rev-parse origin/stable/main)"
+    if git show-ref --verify --quiet refs/heads/topic; then
+        echo "Local topic still exists" >&2
+        exit 1
+    fi
+}
+
 git branch topic
 expect_failure "default branch" stable/main
 git switch -q --detach
@@ -59,28 +70,31 @@ git branch --set-upstream-to=origin/stable/main stable/main
 
 git switch -q topic
 git commit -qm change --allow-empty
-git push -qu origin topic
-expect_failure "pushed but unmerged topic" stable/main
+expect_failure "unpushed change" stable/main
 
-echo "Testing successful fast-forward and deletion"
 git switch -q topic
-tip=$(git rev-parse HEAD)
 git push -q origin HEAD:refs/heads/stable/main
-git close-branch
-test "$(git branch --show-current)" = stable/main
-test "$(git rev-parse HEAD)" = "$tip"
-if git show-ref --verify --quiet refs/heads/topic; then
-    echo "Merged topic still exists" >&2
-    exit 1
-fi
+expect_close "successful fast-forward and deletion"
 
 git switch -qc topic
 echo change >> file
 git commit -qam "topic change"
 git push -qu origin topic
+expect_close "fully pushed topic after closing a PR without merging"
+
+git switch -qc topic --track origin/topic
+echo more >> file
+git commit -qam "second change"
+expect_failure "unpushed change on a tracked topic" stable/main
+git switch -q topic
+git push -q origin topic
 git switch -q stable/main
 git merge --squash -q topic
 git commit -qm "squashed change"
 git push -q origin stable/main
 git switch -q topic
-expect_failure "squash-merged topic" stable/main
+expect_close "squash-merged topic"
+
+git switch -qc topic --track origin/topic
+git push -q origin --delete topic
+expect_failure "squash-merged topic with a missing upstream" stable/main
