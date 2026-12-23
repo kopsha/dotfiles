@@ -2,7 +2,7 @@
 set -eu
 
 cd "$(dirname "$0")"
-export GIT_CONFIG_GLOBAL="$PWD/git/.gitconfig"
+export GIT_CONFIG_GLOBAL="$PWD/.gitconfig"
 export GIT_CONFIG_NOSYSTEM=1
 test_dir=$(mktemp -d)
 trap 'rm -rf "$test_dir"' EXIT
