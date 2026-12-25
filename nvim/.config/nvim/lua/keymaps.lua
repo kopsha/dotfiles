@@ -8,8 +8,8 @@ vim.keymap.set("n", "Y", '"+y', { noremap = true, silent = true })
 vim.keymap.set("v", "Y", '"+y', { noremap = true, silent = true })
 
 -- Tabs navigation
-vim.keymap.set("n", "<Tab>", "<cmd>tabn<CR>")
-vim.keymap.set("n", "<S-Tab>", "<cmd>tabp<CR>")
+vim.keymap.set("n", "<Tab>", "<cmd>bnext<CR>")
+vim.keymap.set("n", "<S-Tab>", "<cmd>bprev<CR>")
 vim.keymap.set("n", "<leader><Tab>", "<cmd>tabs<CR>")
 
 --  Use CTRL+<hjkl> to switch between windows

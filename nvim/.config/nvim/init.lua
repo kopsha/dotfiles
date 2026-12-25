@@ -280,6 +280,7 @@ require("lazy").setup({
 	{
 		"nvim-treesitter/nvim-treesitter",
 		build = ":TSUpdate",
+		branch = "master",
 		event = { "BufReadPre", "BufNewFile" },
 		dependencies = {
 			"nvim-treesitter/nvim-treesitter-textobjects",
@@ -423,7 +424,7 @@ require("lazy").setup({
 			},
 		},
 		config = function(_, opts)
-			require("nvim-treesitter.config").setup(opts)
+			require("nvim-treesitter.configs").setup(opts)
 		end,
 	},
 	{
@@ -460,8 +461,8 @@ require("lazy").setup({
 
 			luasnip.config.setup({})
 
-            -- NOTE: temporary hack as unpack is being deprecated, yet still used
-            local unpack_fn = table.unpack or unpack
+			-- NOTE: temporary hack as unpack is being deprecated, yet still used
+			local unpack_fn = table.unpack or unpack
 			local has_words_before = function()
 				local line, col = unpack_fn(vim.api.nvim_win_get_cursor(0))
 				return col ~= 0
@@ -595,6 +596,7 @@ require("lazy").setup({
 		},
 	},
 
+	"ap/vim-buftabline",
 	"tpope/vim-fugitive",
 	"tpope/vim-vinegar",
 	"tpope/vim-surround",
