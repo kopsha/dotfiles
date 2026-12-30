@@ -55,7 +55,9 @@ set +o allexport
 export ANTHROPIC_AUTH_TOKEN
 export ANTHROPIC_BASE_URL="https://athena.kfplc.com/access/api/anthropic"
 # using the kingfisher-signed certificate available at https://gitlab.kfplc.com/group-data-science/platforms/reality/-/blob/primary/certs/kfplc-root-v2-ca1.crt
-export NODE_EXTRA_CA_CERTS="/Users/CIURCF01/kfplc-root-v2-ca1.crt"
+if [[ -f "$HOME/kfplc-root-v2-ca1.crt" ]]; then
+    export NODE_EXTRA_CA_CERTS="$HOME/kfplc-root-v2-ca1.crt"
+fi
 # Optional: disable experimental betas which may not be supported by athena-access
 export CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1
 
